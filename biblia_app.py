@@ -30,6 +30,7 @@ BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 DATOS = Path.home() / '.local' / 'share' / 'biblia-app'      # aquí se guardan tus Biblias descargadas, notas, marcadores y el estado
 ESTADO = DATOS / 'estado.json'
+NOTAS = DATOS / 'notas.json'                                       # tus notas, marcadores y resaltados
 CONFIG = DATOS / 'config.json'
 CACHE = DATOS / 'github'
 RAW = os.environ.get('BIBLIA_RAW_BASE', 'https://raw.githubusercontent.com')
@@ -197,6 +198,40 @@ class Api:
             webbrowser.open(url)
             return True
         return False
+
+    def leer_marcas(self):
+        try:
+            return NOTAS.read_text(encoding='utf-8')
+        except OSError:
+            return ''
+
+    def guardar_marcas(self, texto):
+        """Guarda las notas en ~/.local/share/biblia-app/notas.json (con copia .bak de la versión anterior)."""
+        try:
+            json.loads(texto)
+            DATOS.mkdir(parents=True, exist_ok=True)
+            tmp = NOTAS.with_suffix('.json.tmp')
+            tmp.write_text(texto, encoding='utf-8')
+            if NOTAS.exists():
+                shutil.copy2(NOTAS, NOTAS.with_suffix('.json.bak'))
+            tmp.replace(NOTAS)
+            return True
+        except Exception as e:
+            print('No se pudieron guardar las notas:', e)
+            return False
+
+    def guardar_archivo(self, nombre, contenido):
+        """Abre el diálogo «Guardar como…» y escribe el archivo; devuelve la ruta ('' si se cancela)."""
+        import webview
+        FD = getattr(webview, 'FileDialog', None)
+        modo = FD.SAVE if FD is not None else webview.SAVE_DIALOG
+        ruta = webview.windows[0].create_file_dialog(modo, directory=str(Path.home()), save_filename=str(nombre))
+        if not ruta:
+            return ''
+        if isinstance(ruta, (tuple, list)):
+            ruta = ruta[0]
+        Path(ruta).write_text(contenido, encoding='utf-8')
+        return str(ruta)
 
     def copiar(self, texto):
         for cmd in (['wl-copy'], ['xclip', '-selection', 'clipboard'], ['xsel', '-ib']):
