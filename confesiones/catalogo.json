@@ -24,6 +24,18 @@
     "licencia": "© Editorial Legado Bautista Confesional (Santo Domingo, Ecuador, 2021). Traducción al español: Jorge A. Rodríguez Vega. Se otorga permiso expreso para reproducir este material por cualquier medio, siempre que no se cobre más que un monto nominal por el costo de la duplicación, se incluya esta nota de copyright y no se realice ninguna modificación al texto."
   },
   {
+    "id": "catecismo-menor-westminster",
+    "tipo": "catecismo",
+    "titulo": "Catecismo Menor de Westminster (1647)",
+    "idioma": "es",
+    "file": "datos/catecismo-menor-westminster.json",
+    "origen": "catecismo-menor-westminster.json",
+    "secciones": 21,
+    "parrafos": 107,
+    "size": 37511,
+    "licencia": ""
+  },
+  {
     "id": "confesion-bautista-1689",
     "tipo": "confesion",
     "titulo": "La Confesión de Fe Bautista de 1677/89",
