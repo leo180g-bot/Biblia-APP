@@ -66,7 +66,7 @@ mark{background:var(--h1);color:inherit}
 <body>
 <header>
 <button data-a="menu" title="Libros">☰</button><b>📖 Biblia</b><select id="tsel" title="Traducción" style="width:auto;padding:5px"></select>
-<button data-a="lib" title="Biblias">📚</button><button data-a="conf" title="Confesiones, catecismos y credos">📜</button><button data-a="vod" title="Versículo del día">✨</button><button data-a="marks" title="Marcadores y notas">🔖</button><button data-a="search" title="Buscar">🔍</button><button data-a="par" title="Traducción paralela">⇆</button><button data-a="struct" title="Estructura del JSON">🧩</button><button data-a="set" title="Ajustes">Aa</button>
+<button data-a="lib" title="Biblias">📚</button><button data-a="conf" title="Confesiones, catecismos y credos">📜</button><button data-a="vod" title="Versículo del día">✨</button><button data-a="marks" title="Notas, marcadores y resaltados">🔖</button><button data-a="search" title="Buscar">🔍</button><button data-a="par" title="Traducción paralela">⇆</button><button data-a="struct" title="Estructura del JSON">🧩</button><button data-a="set" title="Ajustes">Aa</button>
 </header>
 <div id="app"><nav id="side"></nav><main id="main"></main><aside id="conf" hidden></aside></div>
 <div id="bar" hidden>
@@ -220,7 +220,7 @@ function applySet(){const r=document.documentElement,s=S.set;
  r.style.setProperty('--ff',s.ff=='sans'?'system-ui,-apple-system,sans-serif':"Georgia,'Times New Roman',serif");
  s.th=='auto'?r.removeAttribute('data-theme'):r.dataset.theme=s.th;ls.s('bib:set',s)}
 const mk=(b,c,v)=>b.key+':'+c.n+':'+v.n;
-const saveM=()=>{for(const k in S.m){const m=S.m[k];if(!m.h&&!m.bm&&!m.note)delete S.m[k]}ls.s('bib:marks',S.m)};
+const saveM=()=>{for(const k in S.m){const m=S.m[k];if(!m.h&&!m.bm&&!m.note)delete S.m[k]}ls.s('bib:marks',S.m);guardarPy()};
 
 /* ---------- Carga ---------- */
 const SAMPLE={translation:'Ejemplo (Reina-Valera 1909, extracto)',books:[
@@ -266,7 +266,7 @@ function main(){
  const b=t.books[S.bi],c=b.ch[S.ci],p2=par(b,c);
  let h=`<div class="rd"><div class="nav"><button data-a="prev">‹</button><h1>${esc(b.disp)} ${esc(c.n)}</h1><button data-a="next">›</button></div><div class="sub">${esc(t.name)}${S.tr2?' · '+esc(S.tr2.name):''}</div>`;
  c.v.forEach(v=>{const mm=S.m[mk(b,c,v)]||{};
-  h+=(v.h?`<h3 class="hd">${esc(v.h)}</h3>`:'')+`<p class="v${S.sel.has(String(v.n))?' sel':''}${mm.h?' h'+mm.h:''}" data-n="${esc(v.n)}"><sup>${esc(v.n)}</sup>${fmt(v.t)}${mm.bm?' 🔖':''}${mm.note?' 📝':''}${p2?`<span class="p2">${fmt(p2[v.n]||'—')}</span>`:''}</p>`});
+  h+=(v.h?`<h3 class="hd">${esc(v.h)}</h3>`:'')+`<p class="v${S.sel.has(String(v.n))?' sel':''}${mm.h?' h'+mm.h:''}" data-n="${esc(v.n)}"${mm.note?` title="${esc(mm.note)}"`:''}><sup>${esc(v.n)}</sup>${fmt(v.t)}${mm.bm?' 🔖':''}${mm.note?' 📝':''}${p2?`<span class="p2">${fmt(p2[v.n]||'—')}</span>`:''}</p>`});
  m.innerHTML=h+'</div>';$('#bar').hidden=!S.sel.size}
 function go(bi,ci,vn){const t=S.tr;if(!t)return;
  if(bi<0||bi>=t.books.length)return;S.bi=bi;S.ci=Math.max(0,Math.min(ci,t.books[bi].ch.length-1));S.sel.clear();
@@ -303,11 +303,35 @@ function runSearch(q){const t=S.tr,R=$('#res');q=q.trim();if(!t||!q)return;
   out+=`<button class="r" data-a="goref" data-b="${bi}" data-c="${ci}" data-v="${esc(v.n)}"><b>${esc(b.disp)} ${esc(c.n)}:${esc(v.n)}</b><small>${tx}</small></button>`;
   if(++n>=300)break}
  R.innerHTML=`<p style="color:var(--mut)">${n>=300?'Mostrando los primeros 300 resultados':n+' resultado(s)'}</p>`+out}
-function marksDlg(){const t=S.tr;if(!t)return dlg('<p>Abre una Biblia primero.</p>');let out='';
+function ordenMarca(k){const r=k.match(/^(.*):([^:]+):([^:]+)$/);if(!r)return null;
+ return{k,bk:r[1],cr:r[2],vr:r[3],c:parseInt(r[2],10)||0,v:parseInt(r[3],10)||0,o:/^\d+$/.test(r[1])?+r[1]:1000}}
+function notasExport(){const t=S.tr,L=Object.keys(S.m).filter(k=>S.m[k].note).map(ordenMarca).filter(Boolean).sort((a,b)=>a.o-b.o||a.bk.localeCompare(b.bk)||a.c-b.c||a.v-b.v),g=[];
+ for(const x of L){const p=g[g.length-1],nota=S.m[x.k].note;
+  if(p&&p.bk==x.bk&&p.cr==x.cr&&p.nota==nota&&x.v==p.v2+1){p.v2=x.v;p.vr2=x.vr;continue}
+  g.push({bk:x.bk,cr:x.cr,v1:x.v,vr1:x.vr,v2:x.v,vr2:x.vr,nota})}
+ return g.map(x=>{const b=t&&t.books.find(b=>String(b.key)==x.bk),c=b&&b.ch.find(c=>String(c.n)==x.cr),
+   texto=c?c.v.filter(v=>{const n=parseInt(v.n,10);return n>=x.v1&&n<=x.v2}).map(v=>pl(v.t)).join(' '):'';
+  return{ref:`${b?b.disp:x.bk} ${x.cr}:${x.vr1}${x.v2>x.v1?'-'+x.vr2:''}`,texto,nota:x.nota}})}
+function textoNotas(fmt){const g=notasExport(),t=S.tr,f=new Date().toLocaleDateString('es');if(!g.length)return'';
+ return fmt=='md'?`# Notas bíblicas\n\nTraducción: ${t?t.name:'—'} · Exportado el ${f}\n\n`+g.map(x=>`## ${x.ref}\n\n${x.texto?'> '+x.texto+'\n\n':''}${x.nota}\n`).join('\n')
+  :`NOTAS BÍBLICAS — ${t?t.name:''} (${f})\n\n`+g.map(x=>`${x.ref}\n${x.texto?x.texto+'\n':''}→ ${x.nota}\n`).join('\n')}
+async function guardarArchivo(nombre,texto,mime){const api=window.pywebview&&window.pywebview.api;
+ if(api&&api.guardar_archivo){try{const r=await api.guardar_archivo(nombre,texto);toast(r?'Guardado en '+r:'Cancelado');return}catch(e){}}
+ const b=new Blob([texto],{type:mime+';charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Descargando '+nombre)}
+function exportarNotas(fmt){const txt=textoNotas(fmt);if(!txt)return toast('Aún no hay notas para exportar');guardarArchivo('notas-biblicas.'+fmt,txt,fmt=='md'?'text/markdown':'text/plain')}
+function aplicarCopia(o){const m=o&&o.marcas?o.marcas:o;let n=0;if(!m||typeof m!='object'||Array.isArray(m))throw new Error('copia no válida');
+ for(const k in m)if(/^(.*):([^:]+):([^:]+)$/.test(k)&&m[k]&&typeof m[k]=='object'){S.m[k]={...S.m[k],...m[k]};n++}
+ if(!n)throw new Error('sin datos');saveM();return n}
+function restaurarCopia(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+ i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const n=aplicarCopia(JSON.parse(await f.text()));toast(n+' elementos restaurados');marksDlg();main()}catch(e){toast('El archivo no es una copia válida')}};i.click()}
+function guardarPy(){const api=window.pywebview&&window.pywebview.api;if(api&&api.guardar_marcas)try{api.guardar_marcas(JSON.stringify(S.m))}catch(e){}}
+function marksDlg(){const t=S.tr;if(!t)return dlg('<p>Abre una Biblia primero.</p>');let out='',nn=0;
  for(const k in S.m){const r=k.match(/^(.*):([^:]+):([^:]+)$/);if(!r)continue;const bi=t.books.findIndex(b=>String(b.key)==r[1]);if(bi<0)continue;
-  const b=t.books[bi],ci=b.ch.findIndex(c=>String(c.n)==r[2]),v=ci>=0&&b.ch[ci].v.find(x=>String(x.n)==r[3]);if(!v)continue;const m=S.m[k];
-  out+=`<button class="r" data-a="goref" data-b="${bi}" data-c="${ci}" data-v="${esc(v.n)}"><b>${esc(b.disp)} ${esc(r[2])}:${esc(r[3])}</b> ${m.bm?'🔖':''}${m.h?' <span class="v h'+m.h+'" style="padding:0 6px">●</span>':''}<small>${m.note?'📝 '+esc(m.note)+'<br>':''}${esc(pl(v.t))}</small></button>`}
- dlg('<h3>Marcadores, resaltados y notas</h3>'+(out||'<p style="color:var(--mut)">Aún no tienes nada guardado. Toca un versículo para seleccionarlo.</p>'))}
+  const b=t.books[bi],ci=b.ch.findIndex(c=>String(c.n)==r[2]),v=ci>=0&&b.ch[ci].v.find(x=>String(x.n)==r[3]);if(!v)continue;const m=S.m[k];if(m.note)nn++;
+  out+=`<button class="r" data-a="goref" data-b="${bi}" data-c="${ci}" data-v="${esc(v.n)}"><b>${esc(b.disp)} ${esc(r[2])}:${esc(r[3])}</b> ${m.bm?'🔖':''}${m.h?' <span class="v h'+m.h+'" style="padding:0 6px">●</span>':''}<small>${m.note?'📝 '+esc(m.note).replace(/\n/g,'<br>')+'<br>':''}${esc(pl(v.t))}</small></button>`}
+ dlg('<h3>Notas, marcadores y resaltados</h3><p><button data-a="expmd">⬇ Exportar notas (.md)</button> <button data-a="exptxt">⬇ Exportar notas (.txt)</button></p><p><button data-a="expjson">💾 Copia de seguridad</button> <button data-a="impjson">📂 Restaurar copia</button></p>'
+  +(out?`<p style="color:var(--mut)">${nn} nota(s). Toca un elemento para ir al versículo.</p>`+out:'<p style="color:var(--mut)">Aún no tienes nada guardado. Toca un versículo para seleccionarlo y usa 📝 para escribir una nota.</p>'))}
+
 function vod(){const t=S.tr;if(!t)return dlg('<p>Abre una Biblia primero.</p>');
  let i=((Math.floor(Date.now()/864e5)*7919)%t.nv);
  for(let bi=0;bi<t.books.length;bi++){const b=t.books[bi];if(i>=b.nv){i-=b.nv;continue}
@@ -352,8 +376,13 @@ function act(a,el){const d=el.dataset;switch(a){
  case'rmpar':S.tr2=null;D.close();main();break;
  case'hl':sels().forEach(({k})=>{S.m[k]=S.m[k]||{};S.m[k].h=+d.c||0});saveM();S.sel.clear();main();break;
  case'bm':{const s=sels(),all=s.every(({k})=>S.m[k]?.bm);s.forEach(({k})=>{S.m[k]=S.m[k]||{};S.m[k].bm=!all});saveM();S.sel.clear();main();break}
- case'note':{const s=sels();dlg(`<h3>Nota</h3><textarea id="nt" rows="5">${esc(S.m[s[0].k]?.note||'')}</textarea><p><button data-a="savenote">Guardar</button></p>`);break}
- case'savenote':{const x=$('#nt').value.trim();sels().forEach(({k})=>{S.m[k]=S.m[k]||{};S.m[k].note=x});saveM();D.close();S.sel.clear();main();break}
+ case'note':{const s=sels(),x=selText();dlg(`<h3>📝 Nota — ${esc(x.ref)}</h3><p style="color:var(--mut);font-size:13px">${esc(pl(s.map(({v})=>v.t).join(' ')).slice(0,240))}…</p><textarea id="nt" rows="8" placeholder="Escribe tu nota…">${esc(S.m[s[0].k]?.note||'')}</textarea><p><button data-a="savenote">Guardar</button> <button data-a="delnote">Borrar nota</button></p>`);$('#nt').focus();break}
+ case'delnote':sels().forEach(({k})=>{if(S.m[k])delete S.m[k].note});saveM();D.close();S.sel.clear();main();toast('Nota borrada');break;
+ case'expmd':exportarNotas('md');break;
+ case'exptxt':exportarNotas('txt');break;
+ case'expjson':guardarArchivo('copia-notas-biblia.json',JSON.stringify({version:1,fecha:new Date().toISOString(),marcas:S.m},null,2),'application/json');break;
+ case'impjson':restaurarCopia();break;
+ case'savenote':{const x=$('#nt').value.trim();sels().forEach(({k})=>{S.m[k]=S.m[k]||{};S.m[k].note=x});saveM();D.close();S.sel.clear();main();toast(x?'Nota guardada':'Nota vacía: no se guardó');break}
  case'copy':copyTx(selText().tx);S.sel.clear();main();break;
  case'share':{const x=selText();dlg(`<h3>Compartir</h3><pre>${esc(x.tx)}</pre><p><button data-a="doshare">📤 Compartir…</button> <button data-a="copy2">📋 Copiar</button></p><p><a class="lnk" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x.tx)}">WhatsApp</a><a class="lnk" target="_blank" rel="noopener" href="https://t.me/share/url?url=%20&text=${encodeURIComponent(x.tx)}">Telegram</a><a class="lnk" href="mailto:?subject=${encodeURIComponent(x.ref)}&body=${encodeURIComponent(x.tx)}">Correo</a></p>`);break}
  case'doshare':{const x=selText();navigator.share?navigator.share({text:x.tx}).catch(e=>{if(e.name!='AbortError')copyTx(x.tx)}):copyTx(x.tx);break}
@@ -475,6 +504,9 @@ async function initConf(){
  const p=ls.g('bib:conf2',null);if(p&&S.cdocs[p.c]){S.cc=p.c;S.cs=p.s||0}
  if(ls.g('bib:confopen',false))togConf(true);else confRender()}
 initConf();
+/* ---------- Notas: archivo propio en la app de escritorio ---------- */
+window.addEventListener('pywebviewready',async()=>{const api=window.pywebview&&window.pywebview.api;if(!api||!api.leer_marcas)return;
+ try{const t=await api.leer_marcas();if(t){const o=JSON.parse(t);if(o&&typeof o=='object'&&!Array.isArray(o)){S.m=o;ls.s('bib:marks',S.m);if(S.tr)main()}}else guardarPy()}catch(e){}});
 </script>
 </body>
 </html>
