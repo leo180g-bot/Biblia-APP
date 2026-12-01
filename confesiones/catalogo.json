@@ -24,6 +24,18 @@
     "licencia": "© Editorial Legado Bautista Confesional (Santo Domingo, Ecuador, 2021). Traducción al español: Jorge A. Rodríguez Vega. Se otorga permiso expreso para reproducir este material por cualquier medio, siempre que no se cobre más que un monto nominal por el costo de la duplicación, se incluya esta nota de copyright y no se realice ninguna modificación al texto."
   },
   {
+    "id": "catecismo-mayor-westminster",
+    "tipo": "catecismo",
+    "titulo": "Catecismo Mayor de Westminster",
+    "idioma": "es",
+    "file": "datos/catecismo-mayor-westminster.json",
+    "origen": "catecismo-mayor-westminster.json",
+    "secciones": 36,
+    "parrafos": 196,
+    "size": 110707,
+    "licencia": ""
+  },
+  {
     "id": "catecismo-menor-westminster",
     "tipo": "catecismo",
     "titulo": "Catecismo Menor de Westminster (1647)",
