@@ -24,6 +24,18 @@
     "licencia": "© Editorial Legado Bautista Confesional (Santo Domingo, Ecuador, 2021). Traducción al español: Jorge A. Rodríguez Vega. Se otorga permiso expreso para reproducir este material por cualquier medio, siempre que no se cobre más que un monto nominal por el costo de la duplicación, se incluya esta nota de copyright y no se realice ninguna modificación al texto."
   },
   {
+    "id": "catecismo-ginebra-calvino",
+    "tipo": "catecismo",
+    "titulo": "Catecismo de Ginebra (Juan Calvino)",
+    "idioma": "es",
+    "file": "datos/catecismo-ginebra-calvino.json",
+    "origen": "catecismo-ginebra-calvino.json",
+    "secciones": 4,
+    "parrafos": 362,
+    "size": 112322,
+    "licencia": "Dominio público. Catecismo de Ginebra de Juan Calvino (texto histórico)."
+  },
+  {
     "id": "catecismo-heidelberg",
     "tipo": "catecismo",
     "titulo": "Catecismo de Heidelberg (1563)",
@@ -106,6 +118,54 @@
     "parrafos": 171,
     "size": 112756,
     "licencia": "Texto de la traducción contenida en el PDF fuente 'Confesion_de_fe_de_Westminster.pdf'."
+  },
+  {
+    "id": "credo-apostoles",
+    "tipo": "credo",
+    "titulo": "Credo de los Apóstoles",
+    "idioma": "es",
+    "file": "datos/credo-apostoles.json",
+    "origen": "credo-apostoles.json",
+    "secciones": 1,
+    "parrafos": 1,
+    "size": 885,
+    "licencia": "Dominio público."
+  },
+  {
+    "id": "credo-atanasio",
+    "tipo": "credo",
+    "titulo": "Credo de Atanasio",
+    "idioma": "es",
+    "file": "datos/credo-atanasio.json",
+    "origen": "credo-atanasio.json",
+    "secciones": 1,
+    "parrafos": 2,
+    "size": 3675,
+    "licencia": "Dominio público."
+  },
+  {
+    "id": "credo-calcedonia",
+    "tipo": "credo",
+    "titulo": "Credo de Calcedonia",
+    "idioma": "es",
+    "file": "datos/credo-calcedonia.json",
+    "origen": "credo-calcedonia.json",
+    "secciones": 1,
+    "parrafos": 1,
+    "size": 1506,
+    "licencia": "Dominio público."
+  },
+  {
+    "id": "credo-niceno",
+    "tipo": "credo",
+    "titulo": "Credo Niceno",
+    "idioma": "es",
+    "file": "datos/credo-niceno.json",
+    "origen": "credo-niceno.json",
+    "secciones": 1,
+    "parrafos": 5,
+    "size": 1459,
+    "licencia": "Dominio público."
   },
   {
     "id": "segunda-confesion-helvetica",
