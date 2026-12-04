@@ -22,3 +22,15 @@ Para instalar la versión de escritorio en Linux (.deb/APT y empaquetados), usa 
 - https://github.com/leo180g-bot/Biblia-APP-installers
 
 Ahí encontrarás instrucciones para Debian/Ubuntu/Linux Mint, Fedora/RHEL/openSUSE y Arch Linux.
+
+## Probar desde código fuente
+
+```bash
+python3 main.py
+```
+
+También puedes abrirlo en navegador con:
+
+```bash
+python3 main.py --navegador
+```
