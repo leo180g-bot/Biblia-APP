@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8a4b16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Lector Bíblico</title>
 <style>
 :root{--bg:#f7f6f2;--bg2:#efece4;--fg:#1f1f1d;--mut:#726f68;--card:#ffffff;--bd:#e4dfd3;--acc:#8a4b16;--acc2:#b06322;--h1:#fff2a8;--h2:#c8f0c0;--h3:#bfe3ff;--h4:#ffc9dd;--fs:19px;--ff:Georgia,'Times New Roman',serif;--lh:1.75;--radius:12px;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -526,6 +530,7 @@ initConf();
 /* ---------- Notas: archivo propio en la app de escritorio ---------- */
 window.addEventListener('pywebviewready',async()=>{const api=window.pywebview&&window.pywebview.api;if(!api||!api.leer_marcas)return;
  try{const t=await api.leer_marcas();if(t){const o=JSON.parse(t);if(o&&typeof o=='object'&&!Array.isArray(o)){S.m=o;ls.s('bib:marks',S.m);if(S.tr)main()}}else guardarPy()}catch(e){}});
+if('serviceWorker' in navigator&&!window.pywebview)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
 </html>
