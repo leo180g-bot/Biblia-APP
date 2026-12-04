@@ -1,0 +1,50 @@
+# Maintainer: Biblia-APP <noreply@localhost>
+pkgname=biblia-app
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Aplicación de escritorio para leer la Biblia, confesiones de fe y catecismos"
+arch=('any')
+url="https://github.com/leo180g-bot/Biblia-APP"
+license=('MIT')
+depends=('python' 'python-gobject' 'gtk3' 'webkit2gtk-4.1' 'python-pywebview')
+optdepends=('wl-clipboard: copiar al portapapeles en Wayland'
+            'xclip: copiar al portapapeles en X11')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+
+  install -d "$pkgdir/usr/share/biblia-app"
+  install -d "$pkgdir/usr/bin"
+  install -d "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/usr/share/doc/biblia-app"
+
+  install -m 0644 biblia_app.py "$pkgdir/usr/share/biblia-app/biblia_app.py"
+  install -m 0644 main.py "$pkgdir/usr/share/biblia-app/main.py"
+  install -m 0644 index.html "$pkgdir/usr/share/biblia-app/index.html"
+  install -m 0644 actualizar_biblias.py "$pkgdir/usr/share/biblia-app/actualizar_biblias.py"
+  install -m 0644 actualizar_confesiones.py "$pkgdir/usr/share/biblia-app/actualizar_confesiones.py"
+  [ -f biblias-info.json ] && install -m 0644 biblias-info.json "$pkgdir/usr/share/biblia-app/biblias-info.json" || :
+  [ -f README.md ] && install -m 0644 README.md "$pkgdir/usr/share/doc/biblia-app/README.md" || :
+
+  cat > "$pkgdir/usr/bin/biblia-app" <<'EOF'
+#!/usr/bin/env bash
+exec python3 /usr/share/biblia-app/biblia_app.py "$@"
+EOF
+  chmod 0755 "$pkgdir/usr/bin/biblia-app"
+
+  cat > "$pkgdir/usr/share/applications/biblia-app.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Biblia
+Comment=Leer la Biblia, confesiones de fe y catecismos
+Exec=biblia-app
+Icon=accessories-dictionary
+Terminal=false
+Categories=Education;Literature;Utility;
+Keywords=Biblia;Bible;Confesiones;Catecismos;
+StartupNotify=true
+EOF
+}
