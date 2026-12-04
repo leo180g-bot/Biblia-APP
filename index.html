@@ -462,7 +462,10 @@ applySet();S.ld=1;main();$('#tsel').onchange=e=>useTr(+e.target.value);
  try{S.man=await getMan()}catch(e){S.err='<p>No se pudo cargar la lista de Biblias. Comprueba tu conexión o configura el repositorio con <code>--repo usuario/repositorio</code>.</p>'}
  const keys=await idb.keys();
  for(const m of S.man){if(!keys.includes(m.file))continue;const r=await idb.get(m.file);try{load(JSON.parse(r.text),m.file,0,{name:m.name,title:m.title,copy:m.copy,quiet:1});S.have[m.file]=r.size}catch(e){}}
- S.ld=0;if(S.trs.length){const p=ls.g('bib:pos2',null);useTr(Math.max(0,S.trs.findIndex(x=>x.name==(p&&p.t))))}else main()})();
+ S.ld=0;if(S.trs.length){const p=ls.g('bib:pos2',null);useTr(Math.max(0,S.trs.findIndex(x=>x.name==(p&&p.t))))}else{
+  const def=S.man.find(m=>/RVSBT18\.json$/i.test(m.file||'')||m.name=='RVSBT18');
+  if(def){try{await dl(def,S.man.indexOf(def));if(S.trs.length)useTr(0);else main()}catch(e){main()}}else main()
+ }})();
 /* ---------- Confesiones de fe (panel derecho) ---------- */
 S.cat=[];S.cdocs={};S.chave={};S.cc=null;S.cs=0;S.cv='read';S.cerr='';
 document.addEventListener('change',e=>{const t=e.target;
