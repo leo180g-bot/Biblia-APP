@@ -1,0 +1,24 @@
+Architectures: all
+Codename: stable
+Components: main
+Date: Fri, 04 Dec 2026 03:16:39 +0000
+Description: Repositorio de Biblia-APP
+Label: Biblia-APP
+Origin: Biblia-APP
+Suite: stable
+MD5Sum:
+ 9968c2711aaaaf87c69e75d3ebd8e4ef              181 Release
+ de4b99c9856e53ddfd9b964470b27135              918 main/binary-all/Packages
+ 3f97c757673e1c6e8381fc05b9acb245              598 main/binary-all/Packages.gz
+SHA1:
+ 225f3290db5c72f7a5c1a20818c13e8bf4351b4b              181 Release
+ ec73b75811a6995693e1e77cd4fba4a056420231              918 main/binary-all/Packages
+ d50bc3103e5e59b865901a757996bbe3b1c0f23f              598 main/binary-all/Packages.gz
+SHA256:
+ a7c613d0f272a2887cb3953d4281c9c3e1208a7fba81ddd7404f11e5da681f9a              181 Release
+ d6c0b356d5012f437e89318032bf39072771a5e846a06e0e761d6baca12fd188              918 main/binary-all/Packages
+ 02317c8dfb80e9dce98e5a9792b4eafbced05f860a3c071966e87f8f0e7ff754              598 main/binary-all/Packages.gz
+SHA512:
+ 64035fc9964444dd52fcbe71676dd2d97f0bbb4155d5e68685955d0a8113887d63e92c5aa8f286e8c3a054f5b694d93f6d7f90676123c71fad470e2c508c7405              181 Release
+ 8937a9b6610d51ebb31ab4c0a5a3ddbdecf11d442a9628381035b344d67ab055252b57f7b6a3a840df17e6137d3e61d6de5e998bcede8ee63fca5e44d17115e6              918 main/binary-all/Packages
+ 1faae3ecc647c3be8f2fb504bc5ec3b26643769da99e341d43ec3ab01d60edb350b28ab32bf99da2d0233b21dcebfe351b972e4274c548020900978303c686a6              598 main/binary-all/Packages.gz
