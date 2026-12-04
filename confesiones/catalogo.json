@@ -24,6 +24,18 @@
     "licencia": "© Editorial Legado Bautista Confesional (Santo Domingo, Ecuador, 2021). Traducción al español: Jorge A. Rodríguez Vega. Se otorga permiso expreso para reproducir este material por cualquier medio, siempre que no se cobre más que un monto nominal por el costo de la duplicación, se incluya esta nota de copyright y no se realice ninguna modificación al texto."
   },
   {
+    "id": "catecismo-heidelberg",
+    "tipo": "catecismo",
+    "titulo": "Catecismo de Heidelberg (1563)",
+    "idioma": "es",
+    "file": "datos/catecismo-heidelberg.json",
+    "origen": "catecismo-heidelberg.json",
+    "secciones": 3,
+    "parrafos": 129,
+    "size": 73458,
+    "licencia": "Dominio público. Texto histórico de la Iglesia Reformada. Traducción con citas bíblicas (fuente: CatecismodeHeidelburg-1561-ConCitas.pdf)."
+  },
+  {
     "id": "catecismo-mayor-westminster",
     "tipo": "catecismo",
     "titulo": "Catecismo Mayor de Westminster",
