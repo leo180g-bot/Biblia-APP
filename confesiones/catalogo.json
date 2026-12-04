@@ -48,6 +48,18 @@
     "licencia": "Dominio público. Texto histórico de la Iglesia Reformada. Traducción con citas bíblicas (fuente: CatecismodeHeidelburg-1561-ConCitas.pdf)."
   },
   {
+    "id": "catecismo-mayor-lutero",
+    "tipo": "catecismo",
+    "titulo": "Catecismo Mayor (Martín Lutero)",
+    "idioma": "es",
+    "file": "datos/catecismo-mayor-lutero.json",
+    "origen": "catecismo-mayor-lutero.json",
+    "secciones": 22,
+    "parrafos": 132,
+    "size": 308101,
+    "licencia": "Dominio público. Texto de Martín Lutero (Catecismo Mayor)."
+  },
+  {
     "id": "catecismo-mayor-westminster",
     "tipo": "catecismo",
     "titulo": "Catecismo Mayor de Westminster",
@@ -58,6 +70,18 @@
     "parrafos": 196,
     "size": 110707,
     "licencia": ""
+  },
+  {
+    "id": "catecismo-menor-lutero",
+    "tipo": "catecismo",
+    "titulo": "Catecismo Menor (Martín Lutero, 1527)",
+    "idioma": "es",
+    "file": "datos/catecismo-menor-lutero.json",
+    "origen": "catecismo-menor-lutero.json",
+    "secciones": 6,
+    "parrafos": 35,
+    "size": 18486,
+    "licencia": "Dominio público. Texto de Martín Lutero (1527)."
   },
   {
     "id": "catecismo-menor-westminster",
