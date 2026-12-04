@@ -1,0 +1,23 @@
+Package: biblia-app
+Version: 1.0.0
+Architecture: all
+Maintainer: Biblia-APP <noreply@localhost>
+Installed-Size: 172
+Depends: python3 (>= 3.8), python3-webview, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1 | gir1.2-webkit2-4.0
+Recommends: wl-clipboard | xclip | xsel
+Filename: pool/main/biblia-app_1.0.0_all.deb
+Size: 40722
+MD5sum: a3f6278f7f97b594afbff4b0fb2f785a
+SHA1: bb19ff74de0046b5e69b7008eb7374f49449b46b
+SHA256: 1880c72dcc4b50426d6852372677889809f08723b44fcca8a22eb9f5084189b3
+Section: education
+Priority: optional
+Homepage: https://github.com/leo180g-bot/Biblia-APP
+Description: Aplicación de escritorio para leer la Biblia
+ Biblia-APP es una aplicación de escritorio para Linux para leer la Biblia,
+ confesiones de fe y catecismos.
+ .
+ Este paquete no incluye módulos de Biblias, confesiones ni catecismos.
+ Esos contenidos se descargan desde GitHub y se guardan en el directorio
+ de datos del usuario.
+
