@@ -1,1 +1,36 @@
-{"id":"credo-niceno","tipo":"credo","titulo":"Credo Niceno","idioma":"es","licencia":"Dominio público.","secciones":[{"id":"s1","tipo":"articulo","titulo":"Credo Niceno","parrafos":[{"n":"1","t":"Creemos en un solo Dios, Padre Todopoderoso, Creador del cielo y de la tierra, de todo lo visible y lo invisible."},{"n":"2","t":"Creemos en un solo Señor, Jesucristo, Hijo único de Dios, nacido del Padre antes de todos los siglos: Dios de Dios, Luz de Luz, Dios verdadero de Dios verdadero, engendrado, no creado, de la misma naturaleza que el Padre, por quien todo fue hecho, que por nosotros los hombres y por nuestra salvación bajo del cielo, y por obra del Espíritu Santo se encarnó de María, virgen, y se hizo hombre, y por nuestra causa fue crucificado en tiempos de Poncio Pilato: padeció y fue sepultado, y resucitó al tercer día, según las Escrituras, y subió al cielo, y está sentado a la derecha del Padre, y de nuevo vendrá con gloria para juzgar a vivos y muertos, y su reino no tendrá fin."},{"n":"3","t":"Creemos en el Espíritu Santo, Señor y dador de vida, que procede del Padre y del Hijo, que con el Padre y el Hijo recibe una misma adoración y gloria, y que habló por los profetas."},{"n":"4","t":"Creemos en la Iglesia, que es una, santa, universal y apostólica. Reconocemos un solo bautismo para el perdón de los pecados. Esperamos la resurrección de los muertos y la vida del mundo futuro."},{"n":"5","t":"Amén."}]}]}
+{
+  "id": "credo-niceno",
+  "tipo": "credo",
+  "titulo": "Credo Niceno",
+  "idioma": "es",
+  "licencia": "Dominio público.",
+  "secciones": [
+    {
+      "id": "s1",
+      "tipo": "articulo",
+      "titulo": "Credo Niceno",
+      "parrafos": [
+        {
+          "n": "1",
+          "t": "Creemos en un solo Dios, Padre Todopoderoso, Creador del cielo y de la tierra, de todo lo visible y lo invisible."
+        },
+        {
+          "n": "2",
+          "t": "Creemos en un solo Señor, Jesucristo, Hijo único de Dios, nacido del Padre antes de todos los siglos: Dios de Dios, Luz de Luz, Dios verdadero de Dios verdadero, engendrado, no creado, de la misma naturaleza que el Padre, por quien todo fue hecho, que por nosotros los hombres y por nuestra salvación bajo del cielo, y por obra del Espíritu Santo se encarnó de María, virgen, y se hizo hombre, y por nuestra causa fue crucificado en tiempos de Poncio Pilato: padeció y fue sepultado, y resucitó al tercer día, según las Escrituras, y subió al cielo, y está sentado a la derecha del Padre, y de nuevo vendrá con gloria para juzgar a vivos y muertos, y su reino no tendrá fin."
+        },
+        {
+          "n": "3",
+          "t": "Creemos en el Espíritu Santo, Señor y dador de vida, que procede del Padre y del Hijo, que con el Padre y el Hijo recibe una misma adoración y gloria, y que habló por los profetas."
+        },
+        {
+          "n": "4",
+          "t": "Creemos en la Iglesia, que es una, santa, universal y apostólica. Reconocemos un solo bautismo para el perdón de los pecados. Esperamos la resurrección de los muertos y la vida del mundo futuro."
+        },
+        {
+          "n": "5",
+          "t": "Amén."
+        }
+      ]
+    }
+  ]
+}
