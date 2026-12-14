@@ -260,12 +260,20 @@ function openPlanDay(day){const p=S.plan;if(!p||!p.items)return;const it=p.items
  toast('No se pudo abrir la lectura de ese día')}
 function togglePlanDay(day){const p=S.plan;if(!p)return;const it=p.items.find(x=>x.day==day);if(!it)return;it.done=!it.done;it.doneAt=it.done?new Date().toISOString():null;planSyncProgress(p);savePlan();planDlg()}
 function planConfigFromForm(){const g=id=>document.getElementById(id);const scope=g('pl_scope')?g('pl_scope').value:'all';const mode=g('pl_mode')?g('pl_mode').value:'chapters_per_day';
- const days=[0,1,2,3,4,5,6].filter(n=>{const e=g('pl_wd_'+n);return e?e.checked:true});return{name:(g('pl_name')?g('pl_name').value.trim():'')||'Plan de lectura',startDate:(g('pl_start')?g('pl_start').value:todayISO())||todayISO(),mode,chaptersPerDay:Math.max(1,parseInt(g('pl_cpd')?g('pl_cpd').value:3,10)||3),targetDays:Math.max(1,parseInt(g('pl_days')?g('pl_days').value:365,10)||365),scope,books:[],order:'canonical',weekdays:days.length?days:[0,1,2,3,4,5,6],catchup:'keep_calendar'}}
-function planForm(cfg){cfg=Object.assign({name:'Plan de lectura',startDate:todayISO(),mode:'chapters_per_day',chaptersPerDay:3,targetDays:365,scope:'all',weekdays:[0,1,2,3,4,5,6]},cfg||{});const wd=new Set((cfg.weekdays||[]).map(Number));
+ const days=[0,1,2,3,4,5,6].filter(n=>{const e=g('pl_wd_'+n);return e?e.checked:true});
+ const books=[...document.querySelectorAll('input[data-pl-book]:checked')].map(x=>x.dataset.plBook);
+ return{name:(g('pl_name')?g('pl_name').value.trim():'')||'Plan de lectura',startDate:(g('pl_start')?g('pl_start').value:todayISO())||todayISO(),mode,chaptersPerDay:Math.max(1,parseInt(g('pl_cpd')?g('pl_cpd').value:3,10)||3),targetDays:Math.max(1,parseInt(g('pl_days')?g('pl_days').value:365,10)||365),scope,books,order:'canonical',weekdays:days.length?days:[0,1,2,3,4,5,6],catchup:'keep_calendar'}}
+function planForm(cfg){cfg=Object.assign({name:'Plan de lectura',startDate:todayISO(),mode:'chapters_per_day',chaptersPerDay:3,targetDays:365,scope:'all',books:[],weekdays:[0,1,2,3,4,5,6]},cfg||{});const wd=new Set((cfg.weekdays||[]).map(Number));
  const dayChk=(n,l)=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:4px 8px 0 0"><input type="checkbox" id="pl_wd_${n}" ${wd.has(n)?'checked':''}>${l}</label>`;
+ const selBooks=new Set((cfg.books||[]).map(String));
+ const books=S.tr?S.tr.books:[];
+ const bGrp=(label,items)=>items.length?`<details open style="margin:6px 0"><summary style="cursor:pointer"><b>${label}</b> <span style="color:var(--mut)">(${items.length})</span></summary><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;margin-top:6px">${items.map(b=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-pl-book="${esc(String(b.key))}" ${selBooks.has(String(b.key))?'checked':''}>${esc(b.disp||b.name)}</label>`).join('')}</div></details>`:'';
+ const ot=books.filter(b=>b.id>=0&&b.id<39), nt=books.filter(b=>b.id>=39), other=books.filter(b=>b.id<0||b.id>=66);
+ const custom=`<div id="pl_books_wrap" style="display:${cfg.scope=='custom'?'block':'none'};margin-top:8px"><p style="color:var(--mut);margin:6px 0">Elige los libros que quieres incluir.</p><p><button type="button" data-a="plan_books_all">Todos</button> <button type="button" data-a="plan_books_none">Ninguno</button> <button type="button" data-a="plan_books_ot">AT</button> <button type="button" data-a="plan_books_nt">NT</button></p>${books.length?bGrp('Antiguo Testamento',ot)+bGrp('Nuevo Testamento',nt)+bGrp('Otros',other):'<p style="color:var(--mut)">Carga una Biblia para ver la lista de libros.</p>'}</div>`;
  return `<label>Nombre</label><input type="text" id="pl_name" value="${esc(cfg.name||'Plan de lectura')}">
  <label>Fecha de inicio</label><input type="date" id="pl_start" value="${esc(cfg.startDate||todayISO())}">
- <label>Alcance</label><select id="pl_scope"><option value="all"${cfg.scope=='all'?' selected':''}>Biblia completa</option><option value="ot"${cfg.scope=='ot'?' selected':''}>Antiguo Testamento</option><option value="nt"${cfg.scope=='nt'?' selected':''}>Nuevo Testamento</option></select>
+ <label>Alcance</label><select id="pl_scope" onchange="document.getElementById('pl_books_wrap').style.display=this.value=='custom'?'block':'none'"><option value="all"${cfg.scope=='all'?' selected':''}>Biblia completa</option><option value="ot"${cfg.scope=='ot'?' selected':''}>Antiguo Testamento</option><option value="nt"${cfg.scope=='nt'?' selected':''}>Nuevo Testamento</option><option value="custom"${cfg.scope=='custom'?' selected':''}>Libros específicos…</option></select>
+ ${custom}
  <label>Modo</label><select id="pl_mode" onchange="document.getElementById('pl_cpd_wrap').style.display=this.value=='chapters_per_day'?'block':'none';document.getElementById('pl_days_wrap').style.display=this.value=='finish_by_days'?'block':'none'"><option value="chapters_per_day"${cfg.mode=='chapters_per_day'?' selected':''}>Capítulos por día</option><option value="finish_by_days"${cfg.mode=='finish_by_days'?' selected':''}>Terminar en N días</option></select>
  <div id="pl_cpd_wrap" style="display:${cfg.mode=='chapters_per_day'?'block':'none'}"><label>Capítulos por día</label><input type="number" min="1" max="50" id="pl_cpd" value="${esc(cfg.chaptersPerDay||3)}"></div>
  <div id="pl_days_wrap" style="display:${cfg.mode=='finish_by_days'?'block':'none'}"><label>Días objetivo</label><input type="number" min="1" max="3650" id="pl_days" value="${esc(cfg.targetDays||365)}"></div>
@@ -457,6 +465,10 @@ function act(a,el){const d=el.dataset;switch(a){
  case'plan_toggle_day':{togglePlanDay(+d.day);break}
  case'plan_regen':{if(!S.plan){planDlg('edit');break}if(!S.tr){toast('Abre una Biblia primero');break}try{const keep=S.plan.config||{};S.plan=generatePlan(keep,S.tr);planSyncProgress(S.plan);savePlan();toast('Plan regenerado');planDlg()}catch(e){toast(e.message||'No se pudo regenerar')}}break;
  case'plan_reset':{if(confirm('¿Borrar el plan de lectura?')){S.plan=null;savePlan();toast('Plan borrado');D.close()}break}
+ case'plan_books_all':document.querySelectorAll('input[data-pl-book]').forEach(x=>x.checked=true);break;
+ case'plan_books_none':document.querySelectorAll('input[data-pl-book]').forEach(x=>x.checked=false);break;
+ case'plan_books_ot':document.querySelectorAll('input[data-pl-book]').forEach(x=>{const b=S.tr&&S.tr.books.find(y=>String(y.key)==x.dataset.plBook);x.checked=!!(b&&b.id>=0&&b.id<39)});break;
+ case'plan_books_nt':document.querySelectorAll('input[data-pl-book]').forEach(x=>{const b=S.tr&&S.tr.books.find(y=>String(y.key)==x.dataset.plBook);x.checked=!!(b&&b.id>=39)});break;
  case'clr':S.sel.clear();main();break}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)return act(t.dataset.a,t);
  const v=e.target.closest('.v');if(v&&!String(getSelection()).length){const n=v.dataset.n;S.sel.has(n)?S.sel.delete(n):S.sel.add(n);main()}});
