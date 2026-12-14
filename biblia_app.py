@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Biblia — aplicación de escritorio para Linux (Python + pywebview).
+Lector Bíblico — aplicación de escritorio para Linux (Python + pywebview).
 
 Abre tu index.html en una ventana propia, sirviendo esta carpeta en http://127.0.0.1:8765 (solo tu equipo).
 Funciona sin internet: las Biblias, confesiones y catecismos se leen de los archivos locales.
@@ -28,9 +28,10 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
-DATOS = Path.home() / '.local' / 'share' / 'biblia-app'      # aquí se guardan tus Biblias descargadas, notas, marcadores y el estado
+DATOS = Path.home() / '.local' / 'share' / 'biblia-app'      # aquí se guardan tus Biblias descargadas, notas, marcadores, plan y el estado
 ESTADO = DATOS / 'estado.json'
 NOTAS = DATOS / 'notas.json'                                       # tus notas, marcadores y resaltados
+PLAN = DATOS / 'plan.json'                                         # tu plan de lectura
 CONFIG = DATOS / 'config.json'
 CACHE = DATOS / 'github'
 RAW = os.environ.get('BIBLIA_RAW_BASE', 'https://raw.githubusercontent.com')
@@ -220,6 +221,27 @@ class Api:
             print('No se pudieron guardar las notas:', e)
             return False
 
+    def leer_plan(self):
+        try:
+            return PLAN.read_text(encoding='utf-8')
+        except OSError:
+            return ''
+
+    def guardar_plan(self, texto):
+        """Guarda el plan de lectura en ~/.local/share/biblia-app/plan.json (con copia .bak de la versión anterior)."""
+        try:
+            json.loads(texto)
+            DATOS.mkdir(parents=True, exist_ok=True)
+            tmp = PLAN.with_suffix('.json.tmp')
+            tmp.write_text(texto, encoding='utf-8')
+            if PLAN.exists():
+                shutil.copy2(PLAN, PLAN.with_suffix('.json.bak'))
+            tmp.replace(PLAN)
+            return True
+        except Exception as e:
+            print('No se pudo guardar el plan:', e)
+            return False
+
     def guardar_archivo(self, nombre, contenido):
         """Abre el diálogo «Guardar como…» y escribe el archivo; devuelve la ruta ('' si se cancela)."""
         import webview
@@ -347,7 +369,7 @@ def probar(puerto):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Biblia: aplicación de escritorio.')
+    ap = argparse.ArgumentParser(description='Lector Bíblico: aplicación de escritorio.')
     ap.add_argument('--puerto', type=int, default=8765)
     ap.add_argument('--navegador', action='store_true')
     ap.add_argument('--sin-actualizar', action='store_true')
@@ -374,7 +396,7 @@ def main():
         if not a.sin_actualizar:
             threading.Thread(target=regenerar_confesiones, daemon=True).start()
         webbrowser.open(url)
-        print(f'Biblia en {url}  (Ctrl+C para salir)')
+        print(f'Lector Bíblico en {url}  (Ctrl+C para salir)')
         try:
             while True:
                 time.sleep(1)
@@ -386,7 +408,7 @@ def main():
             'Instala: sudo apt install python3-webview python3-gi gir1.2-webkit2-4.1\n'
             'O usa --navegador si quieres abrirla en el navegador.'
         )
-    win = webview.create_window('Biblia', url, width=1200, height=820, min_size=(420, 520), js_api=Api())
+    win = webview.create_window('Lector Bíblico', url, width=1200, height=820, min_size=(420, 520), js_api=Api())
     win.events.loaded += lambda: win.evaluate_js(HOOK)
 
     def arrancar():

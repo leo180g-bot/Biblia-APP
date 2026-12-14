@@ -76,7 +76,7 @@ mark{background:var(--h1);color:inherit;padding:0 .1em;border-radius:2px}
 <body>
 <header>
 <b>📖 Lector Bíblico</b><div id="bar" style="display:flex;gap:4px;align-items:center;flex:0 0 auto"><button class="dot" style="background:var(--h1)" data-a="hl" data-c="1" title="Resaltar amarillo"></button><button class="dot" style="background:var(--h2)" data-a="hl" data-c="2" title="Resaltar verde"></button><button class="dot" style="background:var(--h3)" data-a="hl" data-c="3" title="Resaltar azul"></button><button class="dot" style="background:var(--h4)" data-a="hl" data-c="4" title="Resaltar rosa"></button><button class="dot" data-a="hl" data-c="0" title="Quitar resaltado">∅</button><button data-a="bm" title="Marcador">🔖</button><button data-a="note" title="Nota">📝</button><button data-a="copy" title="Copiar">📋</button><button data-a="share" title="Compartir">📤</button><button data-a="all" title="Todo el capítulo">▣</button><button data-a="clr" title="Limpiar selección">✕</button></div><select id="tsel" title="Traducción" style="width:auto;padding:5px"></select><select id="nav-book" aria-label="Libro" style="width:auto;max-width:220px"></select><select id="nav-chap" aria-label="Capítulo" style="width:auto;max-width:130px"></select><select id="nav-verse" aria-label="Versículo" style="width:auto;max-width:110px"></select>
-<button data-a="lib" title="Biblias">📚</button><button data-a="conf" title="Confesiones, catecismos y credos">📜</button><button data-a="vod" title="Versículo del día">✨</button><button data-a="marks" title="Notas, marcadores y resaltados">🔖</button><button data-a="search" title="Buscar">🔍</button><button data-a="par" title="Traducción paralela">⇆</button><button data-a="struct" title="Estructura del JSON">🧩</button><button data-a="set" title="Ajustes">Aa</button><button data-a="about" title="Acerca de">ℹ️</button>
+<button data-a="lib" title="Biblias">📚</button><button data-a="conf" title="Confesiones, catecismos y credos">📜</button><button data-a="vod" title="Versículo del día">✨</button><button data-a="plan" title="Plan de lectura">📅</button><button data-a="marks" title="Notas, marcadores y resaltados">🔖</button><button data-a="search" title="Buscar">🔍</button><button data-a="par" title="Traducción paralela">⇆</button><button data-a="struct" title="Estructura del JSON">🧩</button><button data-a="set" title="Ajustes">Aa</button><button data-a="about" title="Acerca de">ℹ️</button>
 </header>
 <div id="app"><main id="main"></main><div id="conf-rz" hidden title="Arrastra para cambiar el ancho"></div><aside id="conf" hidden></aside></div>
 <dialog id="d"></dialog><div id="toast" hidden></div>
@@ -227,6 +227,58 @@ function applySet(){const r=document.documentElement,s=S.set;
  s.th=='auto'?r.removeAttribute('data-theme'):r.dataset.theme=s.th;ls.s('bib:set',s)}
 const mk=(b,c,v)=>b.key+':'+c.n+':'+v.n;
 const saveM=()=>{for(const k in S.m){const m=S.m[k];if(!m.h&&!m.bm&&!m.note)delete S.m[k]}ls.s('bib:marks',S.m);guardarPy()};
+S.plan=ls.g('bib:plan',null);
+function guardarPlanPy(){const api=window.pywebview&&window.pywebview.api;if(api&&api.guardar_plan)try{api.guardar_plan(JSON.stringify(S.plan||null))}catch(e){}}
+const savePlan=()=>{if(S.plan){S.plan.updatedAt=new Date().toISOString();}ls.s('bib:plan',S.plan);guardarPlanPy()};
+const todayISO=()=>{const d=new Date();const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+function planBooks(tr,cfg){if(!tr)return[];const scope=(cfg&&cfg.scope)||'all';const set=new Set((cfg&&cfg.books)||[]);
+ return tr.books.filter(b=>{if(scope=='ot')return b.id>=0&&b.id<39;if(scope=='nt')return b.id>=39;if(scope=='custom')return set.has(String(b.key));return true})}
+function planChapters(tr,cfg){const out=[];planBooks(tr,cfg).forEach(b=>b.ch.forEach((c,ci)=>out.push({bk:String(b.key),c:String(c.n),bi:tr.books.indexOf(b),ci,label:b.disp+' '+c.n})));return out}
+function planDistribute(total,days){days=Math.max(1,days|0);const base=Math.floor(total/days),extra=total%days,arr=[];for(let i=0;i<days;i++)arr.push(base+(i<extra?1:0));return arr}
+function generatePlan(cfg,tr){const c=Object.assign({mode:'chapters_per_day',chaptersPerDay:3,targetDays:365,scope:'all',books:[],order:'canonical',weekdays:[0,1,2,3,4,5,6],catchup:'keep_calendar'},cfg||{});
+ const chs=planChapters(tr,c);if(!chs.length)throw new Error('No hay capítulos disponibles para este plan.');
+ let sizes=[];if(c.mode=='finish_by_days')sizes=planDistribute(chs.length,Math.max(1,+c.targetDays||365));else{const per=Math.max(1,+c.chaptersPerDay||1);for(let i=0;i<chs.length;i+=per)sizes.push(Math.min(per,chs.length-i))}
+ const active=new Set((c.weekdays&&c.weekdays.length?c.weekdays:[0,1,2,3,4,5,6]).map(Number));
+ let d=new Date((c.startDate||todayISO())+'T00:00:00');if(isNaN(d))d=new Date();let guard=0;while(!active.has(d.getDay())&&guard<370){d.setDate(d.getDate()+1);guard++}
+ const items=[];let idx=0,day=1;const p=n=>String(n).padStart(2,'0');const iso=x=>x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate());
+ while(idx<chs.length){while(!active.has(d.getDay()))d.setDate(d.getDate()+1);const n=sizes[items.length]||sizes[sizes.length-1]||1;const refs=chs.slice(idx,idx+n).map(x=>({bk:x.bk,c:x.c}));items.push({day,date:iso(d),done:false,doneAt:null,refs});idx+=refs.length;day++;d.setDate(d.getDate()+1)}
+ return{version:1,name:c.name||'Plan de lectura',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),startDate:c.startDate||todayISO(),config:c,items,progress:{completedDays:0,lastOpenedDay:1}}
+}
+function planStats(plan){const total=plan&&plan.items?plan.items.length:0;const done=plan&&plan.items?plan.items.filter(x=>x.done).length:0;return{total,done,pct:total?Math.round(done*100/total):0}}
+function planSyncProgress(plan){if(!plan||!plan.items)return;const s=planStats(plan);plan.progress=plan.progress||{};plan.progress.completedDays=s.done;}
+function planCurrentDay(plan){if(!plan||!plan.items||!plan.items.length)return null;const t=todayISO();
+ let d=plan.items.find(x=>!x.done&&x.date>=t);if(d)return d;
+ d=plan.items.find(x=>!x.done);if(d)return d;
+ return plan.items[plan.items.length-1]}
+function planFindBook(tr,bk){if(!tr)return -1;return tr.books.findIndex(b=>String(b.key)==String(bk))}
+function openPlanRef(ref){const t=S.tr;if(!t){toast('Abre una Biblia primero');return false}
+ const bi=planFindBook(t,ref.bk);if(bi<0){toast('Ese libro no está en esta traducción');return false}
+ const b=t.books[bi];const ci=b.ch.findIndex(c=>String(c.n)==String(ref.c));if(ci<0){toast('Ese capítulo no está en esta traducción');return false}
+ go(bi,ci);return true}
+function openPlanDay(day){const p=S.plan;if(!p||!p.items)return;const it=p.items.find(x=>x.day==day);if(!it||!it.refs.length)return;
+ for(const ref of it.refs){if(openPlanRef(ref)){p.progress=p.progress||{};p.progress.lastOpenedDay=it.day;savePlan();return}}
+ toast('No se pudo abrir la lectura de ese día')}
+function togglePlanDay(day){const p=S.plan;if(!p)return;const it=p.items.find(x=>x.day==day);if(!it)return;it.done=!it.done;it.doneAt=it.done?new Date().toISOString():null;planSyncProgress(p);savePlan();planDlg()}
+function planConfigFromForm(){const g=id=>document.getElementById(id);const scope=g('pl_scope')?g('pl_scope').value:'all';const mode=g('pl_mode')?g('pl_mode').value:'chapters_per_day';
+ const days=[0,1,2,3,4,5,6].filter(n=>{const e=g('pl_wd_'+n);return e?e.checked:true});return{name:(g('pl_name')?g('pl_name').value.trim():'')||'Plan de lectura',startDate:(g('pl_start')?g('pl_start').value:todayISO())||todayISO(),mode,chaptersPerDay:Math.max(1,parseInt(g('pl_cpd')?g('pl_cpd').value:3,10)||3),targetDays:Math.max(1,parseInt(g('pl_days')?g('pl_days').value:365,10)||365),scope,books:[],order:'canonical',weekdays:days.length?days:[0,1,2,3,4,5,6],catchup:'keep_calendar'}}
+function planForm(cfg){cfg=Object.assign({name:'Plan de lectura',startDate:todayISO(),mode:'chapters_per_day',chaptersPerDay:3,targetDays:365,scope:'all',weekdays:[0,1,2,3,4,5,6]},cfg||{});const wd=new Set((cfg.weekdays||[]).map(Number));
+ const dayChk=(n,l)=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:4px 8px 0 0"><input type="checkbox" id="pl_wd_${n}" ${wd.has(n)?'checked':''}>${l}</label>`;
+ return `<label>Nombre</label><input type="text" id="pl_name" value="${esc(cfg.name||'Plan de lectura')}">
+ <label>Fecha de inicio</label><input type="date" id="pl_start" value="${esc(cfg.startDate||todayISO())}">
+ <label>Alcance</label><select id="pl_scope"><option value="all"${cfg.scope=='all'?' selected':''}>Biblia completa</option><option value="ot"${cfg.scope=='ot'?' selected':''}>Antiguo Testamento</option><option value="nt"${cfg.scope=='nt'?' selected':''}>Nuevo Testamento</option></select>
+ <label>Modo</label><select id="pl_mode" onchange="document.getElementById('pl_cpd_wrap').style.display=this.value=='chapters_per_day'?'block':'none';document.getElementById('pl_days_wrap').style.display=this.value=='finish_by_days'?'block':'none'"><option value="chapters_per_day"${cfg.mode=='chapters_per_day'?' selected':''}>Capítulos por día</option><option value="finish_by_days"${cfg.mode=='finish_by_days'?' selected':''}>Terminar en N días</option></select>
+ <div id="pl_cpd_wrap" style="display:${cfg.mode=='chapters_per_day'?'block':'none'}"><label>Capítulos por día</label><input type="number" min="1" max="50" id="pl_cpd" value="${esc(cfg.chaptersPerDay||3)}"></div>
+ <div id="pl_days_wrap" style="display:${cfg.mode=='finish_by_days'?'block':'none'}"><label>Días objetivo</label><input type="number" min="1" max="3650" id="pl_days" value="${esc(cfg.targetDays||365)}"></div>
+ <label>Días activos</label><div>${dayChk(1,'Lun')}${dayChk(2,'Mar')}${dayChk(3,'Mié')}${dayChk(4,'Jue')}${dayChk(5,'Vie')}${dayChk(6,'Sáb')}${dayChk(0,'Dom')}</div>`}
+function planDlg(mode){const p=S.plan; if(!S.tr && !p){dlg(`<h3>📅 Plan de lectura</h3><p>Abre o descarga una Biblia primero para generar un plan.</p>`);return}
+ if(!p||mode=='edit'){
+  const cfg=(p&&p.config)||{};dlg(`<h3>📅 ${p?'Configurar plan':'Nuevo plan de lectura'}</h3><p style="color:var(--mut)">${p?'Se regenerará el plan con la nueva configuración.':'Crea un plan configurable para leer a tu ritmo.'}</p>${planForm(cfg)}<p><button data-a="plan_save">Guardar plan</button> ${p?'<button data-a="plan_cancel">Cancelar</button>':''}</p>${!S.tr?'<p style="color:var(--mut)">Nota: necesitas una Biblia cargada para generar el plan.</p>':''}`);return}
+ planSyncProgress(p);const st=planStats(p);const cur=planCurrentDay(p);
+ const list=p.items.slice(0,180).map(it=>{const refs=it.refs.map(r=>{const bi=planFindBook(S.tr,r.bk);const b=bi>=0?S.tr.books[bi]:null;return b?esc(b.disp+' '+r.c):esc('Libro '+r.bk+' '+r.c)}).join(', ');
+  const isCur=cur&&cur.day===it.day;return `<div class="r" style="padding:8px 10px;${isCur?'outline:2px solid color-mix(in srgb,var(--acc) 35%,transparent);':''}"><div style="display:flex;gap:8px;align-items:flex-start"><span style="min-width:22px">${it.done?'✅':'⬜'}</span><span><b>Día ${it.day}</b> <small style="color:var(--mut)">${esc(it.date||'')}</small>${isCur?'<small style="color:var(--acc)"> · lectura actual</small>':''}<small style="display:block;color:var(--mut)">${refs||'—'}</small></span></div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button data-a="plan_open_day" data-day="${it.day}">Abrir</button><button data-a="plan_toggle_day" data-day="${it.day}">${it.done?'Desmarcar':'Marcar leído'}</button></div></div>`}).join('');
+ dlg(`<h3>📅 ${esc(p.name||'Plan de lectura')}</h3><p><b>Progreso:</b> ${st.done}/${st.total} días (${st.pct}%)</p>${cur?`<p><b>Lectura de hoy/pendiente:</b> Día ${cur.day} (${esc(cur.date||'')})</p><p><button data-a="plan_open_day" data-day="${cur.day}">Abrir lectura</button> <button data-a="plan_toggle_day" data-day="${cur.day}">${cur.done?'Marcar como pendiente':'Marcar como leído'}</button></p>`:'<p>Plan completado.</p>'}
+ <p><button data-a="plan_edit">Configurar</button> <button data-a="plan_regen">Regenerar</button> <button data-a="plan_reset">Borrar plan</button></p>
+ <details ${p.items.length>20?'':'open'}><summary>Ver días del plan (${p.items.length})</summary><div style="margin-top:8px">${list}${p.items.length>180?'<p style="color:var(--mut)">Mostrando los primeros 180 días.</p>':''}</div></details>`) }
 
 /* ---------- Carga ---------- */
 const SAMPLE={translation:'Ejemplo (Reina-Valera 1909, extracto)',books:[
@@ -397,6 +449,14 @@ function act(a,el){const d=el.dataset;switch(a){
  case'doshare':{const x=selText();navigator.share?navigator.share({text:x.tx}).catch(e=>{if(e.name!='AbortError')copyTx(x.tx)}):copyTx(x.tx);break}
  case'copy2':copyTx(selText().tx);break;
  case'all':S.tr.books[S.bi].ch[S.ci].v.forEach(v=>S.sel.add(String(v.n)));main();break;
+ case'plan':planDlg();break;
+ case'plan_edit':planDlg('edit');break;
+ case'plan_cancel':planDlg();break;
+ case'plan_save':{if(!S.tr){toast('Abre una Biblia primero');break}try{const cfg=planConfigFromForm();S.plan=generatePlan(cfg,S.tr);planSyncProgress(S.plan);savePlan();toast('Plan guardado');planDlg()}catch(e){toast(e.message||'No se pudo crear el plan')}break}
+ case'plan_open_day':{const day=+d.day;D.close();openPlanDay(day);break}
+ case'plan_toggle_day':{togglePlanDay(+d.day);break}
+ case'plan_regen':{if(!S.plan){planDlg('edit');break}if(!S.tr){toast('Abre una Biblia primero');break}try{const keep=S.plan.config||{};S.plan=generatePlan(keep,S.tr);planSyncProgress(S.plan);savePlan();toast('Plan regenerado');planDlg()}catch(e){toast(e.message||'No se pudo regenerar')}}break;
+ case'plan_reset':{if(confirm('¿Borrar el plan de lectura?')){S.plan=null;savePlan();toast('Plan borrado');D.close()}break}
  case'clr':S.sel.clear();main();break}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)return act(t.dataset.a,t);
  const v=e.target.closest('.v');if(v&&!String(getSelection()).length){const n=v.dataset.n;S.sel.has(n)?S.sel.delete(n):S.sel.add(n);main()}});
@@ -530,9 +590,11 @@ async function initConf(){
  rz.addEventListener('mousedown',e=>{x0=e.clientX;w0=conf.getBoundingClientRect().width;rz.classList.add('drag');document.body.style.userSelect='none';document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);e.preventDefault()});
 })();
 initConf();
-/* ---------- Notas: archivo propio en la app de escritorio ---------- */
-window.addEventListener('pywebviewready',async()=>{const api=window.pywebview&&window.pywebview.api;if(!api||!api.leer_marcas)return;
- try{const t=await api.leer_marcas();if(t){const o=JSON.parse(t);if(o&&typeof o=='object'&&!Array.isArray(o)){S.m=o;ls.s('bib:marks',S.m);if(S.tr)main()}}else guardarPy()}catch(e){}});
+/* ---------- Notas/plan: archivo propio en la app de escritorio ---------- */
+window.addEventListener('pywebviewready',async()=>{const api=window.pywebview&&window.pywebview.api;if(!api)return;
+ try{if(api.leer_marcas){const t=await api.leer_marcas();if(t){const o=JSON.parse(t);if(o&&typeof o=='object'&&!Array.isArray(o)){S.m=o;ls.s('bib:marks',S.m);if(S.tr)main()}}else guardarPy()}}catch(e){}
+ try{if(api.leer_plan){const t=await api.leer_plan();if(t){const o=JSON.parse(t);if(o&&typeof o=='object'){S.plan=o;ls.s('bib:plan',S.plan)}else if(o===null){S.plan=null;ls.s('bib:plan',S.plan)}}else guardarPlanPy()}}catch(e){}
+});
 if('serviceWorker' in navigator&&!window.pywebview)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
